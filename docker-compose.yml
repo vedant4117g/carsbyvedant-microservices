@@ -4,7 +4,7 @@ services:
     container_name: catalog-service
     restart: always
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:mariadb://YOUR_RDS_ENDPOINT:3306/cars_db?sslMode=trust
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://YOUR_RDS_ENDPOINT:3306/cars_db?sslMode=trust&createDatabaseIfNotExist=true
       - SPRING_DATASOURCE_USERNAME=YOUR_USERNAME
       - SPRING_DATASOURCE_PASSWORD=YOUR_PASSWORD
     ports:
@@ -15,7 +15,7 @@ services:
     container_name: booking-service
     restart: always
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:mariadb://YOUR_RDS_ENDPOINT:3306/bookings_db?sslMode=trust
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://YOUR_RDS_ENDPOINT:3306/bookings_db?sslMode=trust&createDatabaseIfNotExist=true
       - SPRING_DATASOURCE_USERNAME=YOUR_USERNAME
       - SPRING_DATASOURCE_PASSWORD=YOUR_PASSWORD
     ports:
