@@ -1,0 +1,5 @@
+com/vedant/catalog/repository/CarRepository.class
+com/vedant/catalog/CatalogApplication.class
+com/vedant/catalog/entity/Car.class
+com/vedant/catalog/DataInitializer.class
+com/vedant/catalog/controller/CarController.class

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarsByVedant | Elite Fleet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0c10;
+            --surface-bg: rgba(18, 22, 31, 0.95);
+            --accent-blue: #0066b2;
+            --accent-cyan: #00b0f0;
+            --accent-green: #00ffaa;
+            --text-main: #f0f3f8;
+            --text-muted: #8c9ba5;
+            --border-glow: rgba(0, 176, 240, 0.3);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 10% 20%, rgba(0, 102, 178, 0.15) 0%, transparent 40%);
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(10, 12, 16, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo-box { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+        .bmw-m-badge {
+            display: flex; height: 26px; width: 36px; transform: skewX(-20deg);
+            border-radius: 2px; overflow: hidden; box-shadow: 0 0 10px rgba(0, 176, 240, 0.4);
+        }
+        .m-stripe-cyan { width: 33.33%; background: #00b0f0; }
+        .m-stripe-blue { width: 33.33%; background: #002c6c; }
+        .m-stripe-red { width: 33.33%; background: #d12229; }
+        .brand-text { font-family: 'Orbitron', sans-serif; font-size: 1.25rem; font-weight: 900; letter-spacing: 1px; color: #fff; }
+        .fleet-status {
+            font-size: 0.72rem; color: var(--accent-cyan);
+            border: 1px solid var(--border-glow); padding: 6px 12px;
+            border-radius: 20px; font-family: 'Orbitron', sans-serif;
+            white-space: nowrap;
+        }
+
+        /* VIEW CONTAINER */
+        .stage-view { display: none; padding: 2rem 5% 4rem; max-width: 1300px; margin: 0 auto; animation: screenFade 0.3s ease; }
+        .stage-view.active { display: block; }
+        @keyframes screenFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* STEP 1: WELCOME SCREEN */
+        .hero { text-align: center; padding: 2rem 1rem 1.5rem; max-width: 850px; margin: 0 auto; }
+        .hero-tag { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; color: var(--accent-cyan); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 0.6rem; display: block; }
+        .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(1.8rem, 4vw, 3.1rem); margin-bottom: 0.8rem; line-height: 1.2; }
+        .hero p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+
+        .brand-marquee-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.4rem; margin: 2rem auto 0; max-width: 1100px;
+        }
+        .brand-badge-card {
+            background: var(--surface-bg); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px; padding: 2rem 1.2rem; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 1rem; cursor: pointer;
+            transition: all 0.25s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        .brand-badge-card:hover {
+            transform: translateY(-6px); border-color: var(--accent-cyan);
+            box-shadow: 0 12px 30px rgba(0, 176, 240, 0.25); background: rgba(24, 30, 42, 0.98);
+        }
+        .badge-icon-wrap {
+            width: 95px; height: 95px; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+            padding: 10px;
+        }
+        .badge-icon-wrap img, .badge-icon-wrap svg { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7)); }
+        .badge-label { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 1px; color: #fff; }
+
+        /* STEP 2: FLEET LIST & CONTROLS */
+        .nav-breadcrumb-bar { margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
+        .btn-nav-back {
+            background: rgba(18, 22, 31, 0.8); border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-main); padding: 8px 18px; border-radius: 20px;
+            font-family: 'Orbitron', sans-serif; font-size: 0.78rem; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-nav-back:hover { background: var(--accent-cyan); color: #000; font-weight: 700; border-color: var(--accent-cyan); }
+        .fleet-heading { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 800; }
+
+        .controls-bar {
+            display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+            background: rgba(18, 22, 31, 0.75); border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1rem; border-radius: 12px;
+        }
+        .search-input, .sort-select {
+            background: #0d1017; border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; outline: none;
+        }
+        .search-input { flex: 1; min-width: 220px; }
+        .search-input:focus, .sort-select:focus { border-color: var(--accent-cyan); }
+
+        .car-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.6rem;
+        }
+        .car-card {
+            background: var(--surface-bg); border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+            transition: transform 0.25s, border-color 0.25s; cursor: pointer;
+        }
+        .car-card:hover { transform: translateY(-5px); border-color: var(--accent-cyan); box-shadow: 0 10px 24px rgba(0, 176, 240, 0.2); }
+        .card-img-wrapper { position: relative; width: 100%; height: 205px; background: #151922; }
+        .card-img { width: 100%; height: 100%; object-fit: cover; }
+        .car-brand-tag {
+            position: absolute; top: 10px; left: 10px; background: rgba(10, 12, 16, 0.88);
+            font-size: 0.68rem; font-weight: 700; padding: 4px 10px; border-radius: 4px;
+            color: var(--accent-cyan); font-family: 'Orbitron', sans-serif;
+        }
+        .card-body { padding: 1.2rem; display: flex; flex-direction: column; flex-grow: 1; }
+        .card-title { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; margin-bottom: 0.25rem; }
+        .card-category { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem; }
+        .specs-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;
+            background: rgba(255, 255, 255, 0.02); padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem;
+        }
+        .spec-item { display: flex; flex-direction: column; }
+        .spec-label { font-size: 0.62rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
+        .spec-value { font-size: 0.82rem; font-weight: 600; color: #fff; }
+        .card-footer {
+            margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+            padding-top: 0.8rem; border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .price-val { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 700; color: var(--accent-green); }
+        .btn-inspect {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            color: white; border: none; padding: 8px 13px; font-size: 0.72rem;
+            font-weight: 700; border-radius: 6px; font-family: 'Orbitron', sans-serif;
+        }
+
+        /* STEP 3: DETAIL & CONFIGURATOR */
+        .detail-card-panel {
+            display: grid; grid-template-columns: 1.2fr 0.9fr; gap: 2rem;
+            background: var(--surface-bg); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px; padding: 2rem; backdrop-filter: blur(16px);
+        }
+        .big-img-container {
+            width: 100%; height: 340px; border-radius: 12px; overflow: hidden;
+            background: #11141c; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 1.3rem;
+        }
+        .big-img-container img { width: 100%; height: 100%; object-fit: cover; }
+        .detail-model-header { margin-bottom: 1rem; }
+        .detail-model-title { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; margin-bottom: 0.25rem; }
+        .detail-price-tag { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; color: var(--accent-green); font-weight: 700; }
+
+        .detail-specs-deck { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; margin-bottom: 1.3rem; }
+        .detail-spec-box {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 0.9rem; border-radius: 8px;
+        }
+        .detail-spec-box small { font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 3px; }
+        .detail-spec-box strong { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: #fff; }
+
+        .config-box {
+            background: rgba(0, 176, 240, 0.05); border: 1px solid rgba(0, 176, 240, 0.25);
+            border-radius: 10px; padding: 1rem; margin-top: 0.5rem;
+        }
+        .config-title { font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: var(--accent-cyan); margin-bottom: 0.7rem; letter-spacing: 1px; }
+        .config-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+        .config-row select {
+            width: 100%; background: #0d1017; border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff; padding: 9px 10px; border-radius: 6px; font-size: 0.85rem;
+        }
+
+        .booking-side-panel {
+            background: #0d1017; border: 1px solid var(--accent-cyan);
+            border-radius: 14px; padding: 1.8rem; display: flex; flex-direction: column; justify-content: center;
+        }
+        .booking-side-panel h2 { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; margin-bottom: 0.3rem; color: #fff; }
+        .booking-side-panel p { color: var(--text-muted); font-size: 0.82rem; margin-bottom: 1.3rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.72rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.35rem; }
+        .form-group input {
+            width: 100%; background: #141822; border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white; padding: 11px 13px; border-radius: 6px; font-size: 0.9rem; outline: none;
+        }
+        .form-group input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 10px rgba(0, 176, 240, 0.3); }
+        .btn-submit-drive {
+            width: 100%; background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            color: white; border: none; padding: 13px; font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem; font-weight: 700; border-radius: 6px; cursor: pointer; margin-top: 0.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-submit-drive:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(0, 176, 240, 0.4); }
+
+        /* TOAST NOTIFICATION */
+        .toast {
+            position: fixed; bottom: 20px; right: 20px; z-index: 999;
+            background: #101826; border: 1px solid var(--accent-cyan);
+            color: #fff; padding: 14px 20px; border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6); font-size: 0.88rem;
+            opacity: 0; transform: translateY(15px); pointer-events: none;
+            transition: all 0.3s ease; max-width: 320px;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.error { border-color: #ef4444; }
+
+        @media (max-width: 900px) {
+            .detail-card-panel { grid-template-columns: 1fr; padding: 1.3rem; }
+            .big-img-container { height: 230px; }
+            .config-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-box" onclick="goHome()">
+            <div class="bmw-m-badge">
+                <div class="m-stripe-cyan"></div>
+                <div class="m-stripe-blue"></div>
+                <div class="m-stripe-red"></div>
+            </div>
+            <span class="brand-text">CARSBYVEDANT</span>
+        </div>
+        <div class="fleet-status" id="fleetCounter">LOADING...</div>
+    </header>
+
+    <!-- STAGE 1: WELCOME SCREEN -->
+    <section id="welcomeStage" class="stage-view active">
+        <div class="hero">
+            <span class="hero-tag">EXCLUSIVE AUTOMOTIVE SHOWROOM</span>
+            <h1>EXPLORE BY BRAND</h1>
+            <p>Welcome to CarsByVedant. Experience the world's finest luxury sedans, performance machines, and hypercars under one roof. Tap any brand below to explore available models and reserve your test drive.</p>
+        </div>
+        <div class="brand-marquee-grid" id="brandCardsContainer"></div>
+    </section>
+
+    <!-- STAGE 2: BRAND FLEET SHOWCASE WITH SEARCH & SORT -->
+    <section id="fleetStage" class="stage-view">
+        <div class="nav-breadcrumb-bar">
+            <button class="btn-nav-back" onclick="goHome()">&larr; BACK TO BRANDS</button>
+            <div class="fleet-heading" id="selectedFleetTitle">FLEET</div>
+        </div>
+
+        <div class="controls-bar">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search model (e.g. M5, GT3 RS, Huracan)..." oninput="applyFilters()">
+            <select id="sortSelect" class="sort-select" onchange="applyFilters()">
+                <option value="default">Sort: Featured</option>
+                <option value="power-desc">Power: High to Low</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+            </select>
+        </div>
+
+        <div id="carGrid" class="car-grid"></div>
+    </section>
+
+    <!-- STAGE 3: DETAILS, CONFIGURATOR & BOOKING -->
+    <section id="detailStage" class="stage-view">
+        <div class="nav-breadcrumb-bar">
+            <button class="btn-nav-back" onclick="showStage('fleetStage')">&larr; BACK TO MODELS</button>
+            <div class="fleet-status">VEHICLE SPECIFICATIONS</div>
+        </div>
+
+        <div class="detail-card-panel">
+            <div>
+                <div class="big-img-container">
+                    <img id="detailImg" src="" alt="Performance Vehicle">
+                </div>
+                <div class="detail-model-header">
+                    <h2 class="detail-model-title" id="detailTitle">--</h2>
+                    <div class="detail-price-tag" id="detailPrice">--</div>
+                </div>
+                <div class="detail-specs-deck">
+                    <div class="detail-spec-box"><small>Power Output</small><strong id="detailPower">--</strong></div>
+                    <div class="detail-spec-box"><small>Acceleration (0-100)</small><strong id="detailAccel">--</strong></div>
+                    <div class="detail-spec-box"><small>Powertrain / Engine</small><strong id="detailEngine">--</strong></div>
+                    <div class="detail-spec-box"><small>Top Velocity</small><strong id="detailSpeed">--</strong></div>
+                </div>
+
+                <div class="config-box">
+                    <div class="config-title">CUSTOM BUILD OPTIONS</div>
+                    <div class="config-row">
+                        <select id="customColor">
+                            <option value="Stealth Black">Color: Stealth Black</option>
+                            <option value="Frozen Cyan">Color: Frozen Cyan</option>
+                            <option value="Carbon Red">Color: Carbon Red</option>
+                            <option value="Alpine White">Color: Alpine White</option>
+                        </select>
+                        <select id="customWheels">
+                            <option value="Forged 21-inch Track">Wheels: Forged 21" Track</option>
+                            <option value="Carbon Aero Blades">Wheels: Carbon Aero</option>
+                            <option value="Brushed Bronze Multi-Spoke">Wheels: Brushed Bronze</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="booking-side-panel">
+                <h2>BOOK TEST DRIVE</h2>
+                <p id="bookingDetailDesc">Reserve an exclusive track driving appointment.</p>
+                <form id="bookingForm" onsubmit="handleBooking(event)">
+                    <input type="hidden" id="carModelInput">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="custName" required placeholder="Your Name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="custEmail" required placeholder="you@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" id="custPhone" required placeholder="+91 98765 43210">
+                    </div>
+                    <button type="submit" class="btn-submit-drive">CONFIRM TEST DRIVE</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // LIVE MODE: false रखने पर यह असली /api/cars और /api/bookings से जुड़ेगा
+        var USE_MOCK_DATA = false;
+
+        var carsCache = [];
+        var activeBrand = 'ALL';
+
+        var mockCars = [
+            { brand: 'BMW', modelName: 'M5 Competition', category: 'Super Sedan', power: '617 HP', acceleration: '3.3s', engine: '4.4L Twin-Turbo V8', topSpeed: '305 km/h', price: '₹1.99 Cr' },
+            { brand: 'BMW', modelName: 'M4 Competition', category: 'Track Coupe', power: '503 HP', acceleration: '3.5s', engine: '3.0L Twin-Turbo I6', topSpeed: '290 km/h', price: '₹1.53 Cr' },
+            { brand: 'BMW', modelName: 'M340i xDrive', category: 'Performance Sedan', power: '382 HP', acceleration: '4.4s', engine: '3.0L Turbo I6', topSpeed: '250 km/h', price: '₹72.90 Lakh' },
+            { brand: 'Porsche', modelName: '911 GT3 RS', category: 'Track Weapon', power: '518 HP', acceleration: '3.2s', engine: '4.0L Naturally Aspirated Flat-6', topSpeed: '296 km/h', price: '₹3.51 Cr' },
+            { brand: 'Audi', modelName: 'RS e-tron GT', category: 'Electric Gran Turismo', power: '637 HP', acceleration: '3.3s', engine: 'Dual Electric Motors', topSpeed: '250 km/h', price: '₹1.95 Cr' },
+            { brand: 'Audi', modelName: 'RS7 Sportback', category: 'Performance Liftback', power: '591 HP', acceleration: '3.6s', engine: '4.0L Twin-Turbo V8', topSpeed: '305 km/h', price: '₹2.24 Cr' },
+            { brand: 'Mercedes', modelName: 'AMG G63', category: 'Luxury Off-Roader', power: '577 HP', acceleration: '4.5s', engine: '4.0L Biturbo V8', topSpeed: '220 km/h', price: '₹3.30 Cr' },
+            { brand: 'Mercedes', modelName: 'AMG GT 63 S E-Performance', category: 'Hybrid Hyper Sedan', power: '831 HP', acceleration: '2.9s', engine: '4.0L V8 + Electric', topSpeed: '316 km/h', price: '₹3.30 Cr' },
+            { brand: 'Ferrari', modelName: 'SF90 Stradale', category: 'Hybrid Hypercar', power: '986 HP', acceleration: '2.5s', engine: '4.0L V8 + 3 Motors', topSpeed: '340 km/h', price: '₹7.50 Cr' },
+            { brand: 'Lamborghini', modelName: 'Revuelto', category: 'V12 Flagship', power: '1001 HP', acceleration: '2.5s', engine: '6.5L V12 Hybrid', topSpeed: '350 km/h', price: '₹8.89 Cr' },
+            { brand: 'McLaren', modelName: '750S', category: 'Supercar', power: '740 HP', acceleration: '2.8s', engine: '4.0L Twin-Turbo V8', topSpeed: '332 km/h', price: '₹5.91 Cr' },
+            { brand: 'Aston Martin', modelName: 'DB12', category: 'Super Tourer', power: '671 HP', acceleration: '3.6s', engine: '4.0L Twin-Turbo V8', topSpeed: '325 km/h', price: '₹4.59 Cr' }
+        ];
+
+        var brandRealLogos = {
+            'BMW': 'https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg',
+            'Audi': 'https://upload.wikimedia.org/wikipedia/commons/9/92/Audi-Logo_2016.svg',
+            'Mercedes': 'https://upload.wikimedia.org/wikipedia/commons/9/90/Mercedes-Logo.svg',
+            'Porsche': 'https://www.carlogos.org/car-logos/porsche-logo.png',
+            'Ferrari': 'https://www.carlogos.org/car-logos/ferrari-logo.png',
+            'Lamborghini': 'https://www.carlogos.org/car-logos/lamborghini-logo.png',
+            'McLaren': '<svg viewBox="0 0 100 100"><text x="44" y="55" font-family="Arial, sans-serif" font-weight="900" font-size="15" fill="#ffffff" font-style="italic" text-anchor="middle">McLaren</text><path d="M72 40 C84 43 87 53 74 60 C87 55 86 45 72 40 Z" fill="#ff5500"/></svg>',
+            'Aston Martin': '<svg viewBox="0 0 100 100"><defs><linearGradient id="amChrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs><path d="M10 50 C25 41 40 43 50 53 C60 43 75 41 90 50 C80 58 65 56 50 63 C35 56 20 58 10 50 Z" fill="#004d30" stroke="url(#amChrome)" stroke-width="2"/><rect x="33" y="47" width="34" height="12" rx="2" fill="#000" stroke="#fff" stroke-width="1"/><text x="50" y="55.5" font-family="Arial, sans-serif" font-weight="bold" font-size="4.3" fill="#fff" text-anchor="middle">ASTON MARTIN</text></svg>'
+        };
+
+        function getCarImage(modelName, brand, dbUrl) {
+            var m = (modelName || '').toLowerCase().trim();
+            var b = (brand || '').toLowerCase().trim();
+            if (m.indexOf('e-tron') !== -1 || m.indexOf('etron') !== -1) return 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('rs7') !== -1) return 'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1200&q=80';
+            if (b.indexOf('mclaren') !== -1 || m.indexOf('750s') !== -1) return 'https://images.unsplash.com/photo-1621135802920-133df287f89c?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('g63') !== -1) return 'https://images.unsplash.com/photo-1520031441872-265e4ff70366?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('gt 63') !== -1) return 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('db12') !== -1 || b.indexOf('aston') !== -1) return 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('m5') !== -1) return 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('m4') !== -1) return 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('m340i') !== -1) return 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('gt3') !== -1) return 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1200&q=80';
+            if (m.indexOf('revuelto') !== -1) return 'https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=1200&q=80';
+            if (b.indexOf('ferrari') !== -1 || m.indexOf('sf90') !== -1) return 'https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80';
+            return dbUrl || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80';
+        }
+
+        function showToast(msg, isError) {
+            var toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(function() { toast.classList.remove('show'); }, 3500);
+        }
+
+        function parseNumeric(str) {
+            var num = parseFloat((str || '0').replace(/[^0-9.]/g, ''));
+            if ((str || '').toLowerCase().indexOf('lakh') !== -1) return num / 100;
+            return isNaN(num) ? 0 : num;
+        }
+
+        function showStage(stageId) {
+            document.querySelectorAll('.stage-view').forEach(function(view) { view.classList.remove('active'); });
+            document.getElementById(stageId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            activeBrand = 'ALL';
+            document.getElementById('fleetCounter').innerText = carsCache.length + ' VEHICLES TOTAL';
+            showStage('welcomeStage');
+        }
+
+        function renderWelcomeBrands() {
+            var container = document.getElementById('brandCardsContainer');
+            container.innerHTML = '';
+            var brands = ['BMW', 'Porsche', 'Audi', 'Mercedes', 'Ferrari', 'Lamborghini', 'McLaren', 'Aston Martin'];
+            brands.forEach(function(bName) {
+                var card = document.createElement('div');
+                card.className = 'brand-badge-card';
+                card.onclick = function() { selectBrandFleet(bName); };
+                var target = brandRealLogos[bName] || '';
+                var logoContent = target.indexOf('<svg') !== -1 ? target : '<img src="' + target + '" alt="' + bName + ' Crest">';
+                card.innerHTML = '<div class="badge-icon-wrap">' + logoContent + '</div><div class="badge-label">' + bName.toUpperCase() + '</div>';
+                container.appendChild(card);
+            });
+        }
+
+        function selectBrandFleet(brand) {
+            activeBrand = brand;
+            document.getElementById('selectedFleetTitle').innerText = brand.toUpperCase() + ' FLEET';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = 'default';
+            showStage('fleetStage');
+            applyFilters();
+        }
+
+        function applyFilters() {
+            var q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            var sort = document.getElementById('sortSelect').value;
+
+            var filtered = carsCache.filter(function(item) {
+                var b = (item.brand || '').toLowerCase().replace(/[^a-z]/g, '');
+                var target = activeBrand.toLowerCase().replace(/[^a-z]/g, '');
+                var matchesBrand = b.indexOf(target) !== -1;
+                var matchesSearch = (item.modelName || '').toLowerCase().indexOf(q) !== -1 || (item.category || '').toLowerCase().indexOf(q) !== -1;
+                return matchesBrand && matchesSearch;
+            });
+
+            if (sort === 'power-desc') {
+                filtered.sort(function(a, b) { return parseNumeric(b.power) - parseNumeric(a.power); });
+            } else if (sort === 'price-asc') {
+                filtered.sort(function(a, b) { return parseNumeric(a.price) - parseNumeric(b.price); });
+            } else if (sort === 'price-desc') {
+                filtered.sort(function(a, b) { return parseNumeric(b.price) - parseNumeric(a.price); });
+            }
+
+            renderGrid(filtered);
+        }
+
+        function renderGrid(list) {
+            var grid = document.getElementById('carGrid');
+            grid.innerHTML = '';
+            document.getElementById('fleetCounter').innerText = list.length + ' ' + activeBrand.toUpperCase() + ' MODELS';
+
+            if (!list || list.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; color: #8c9ba5; padding: 3rem;">No matching vehicles found.</div>';
+                return;
+            }
+
+            list.forEach(function(c) {
+                var card = document.createElement('div');
+                card.className = 'car-card';
+                card.onclick = function() { openCarDetails(c); };
+                card.innerHTML =
+                    '<div class="card-img-wrapper">' +
+                        '<span class="car-brand-tag">' + c.brand + '</span>' +
+                        '<img class="card-img" src="' + getCarImage(c.modelName, c.brand, c.imageUrl) + '" alt="' + c.modelName + '" loading="lazy">' +
+                    '</div>' +
+                    '<div class="card-body">' +
+                        '<div class="card-title">' + c.modelName + '</div>' +
+                        '<div class="card-category">' + c.category + '</div>' +
+                        '<div class="specs-grid">' +
+                            '<div class="spec-item"><span class="spec-label">Power</span><span class="spec-value">' + c.power + '</span></div>' +
+                            '<div class="spec-item"><span class="spec-label">0-100</span><span class="spec-value">' + c.acceleration + '</span></div>' +
+                            '<div class="spec-item"><span class="spec-label">Engine</span><span class="spec-value">' + c.engine + '</span></div>' +
+                            '<div class="spec-item"><span class="spec-label">Top Speed</span><span class="spec-value">' + c.topSpeed + '</span></div>' +
+                        '</div>' +
+                        '<div class="card-footer">' +
+                            '<div class="price-val">' + c.price + '</div>' +
+                            '<button class="btn-inspect">BUILD & VIEW &rarr;</button>' +
+                        '</div>' +
+                    '</div>';
+                grid.appendChild(card);
+            });
+        }
+
+        function openCarDetails(car) {
+            var fullTitle = car.brand + ' ' + car.modelName;
+            document.getElementById('detailTitle').innerText = fullTitle;
+            document.getElementById('detailPrice').innerText = car.price;
+            document.getElementById('detailImg').src = getCarImage(car.modelName, car.brand, car.imageUrl);
+            document.getElementById('detailPower').innerText = car.power;
+            document.getElementById('detailAccel').innerText = car.acceleration;
+            document.getElementById('detailEngine').innerText = car.engine;
+            document.getElementById('detailSpeed').innerText = car.topSpeed;
+            document.getElementById('carModelInput').value = fullTitle;
+            document.getElementById('bookingDetailDesc').innerText = 'Reserve a private track test drive for ' + fullTitle + '.';
+            showStage('detailStage');
+        }
+
+        function handleBooking(e) {
+            e.preventDefault();
+            var nameVal = document.getElementById('custName').value;
+            var emailVal = document.getElementById('custEmail').value;
+            var phoneVal = document.getElementById('custPhone').value;
+            var modelVal = document.getElementById('carModelInput').value;
+            var colorVal = document.getElementById('customColor').value;
+            var wheelsVal = document.getElementById('customWheels').value;
+
+            if (USE_MOCK_DATA) {
+                showToast('Preview Booked: ' + modelVal + ' (' + colorVal + ', ' + wheelsVal + ') for ' + nameVal + '!', false);
+                document.getElementById('bookingForm').reset();
+                goHome();
+                return;
+            }
+
+            fetch('/api/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    customerName: nameVal,
+                    email: emailVal,
+                    phone: phoneVal,
+                    carModel: modelVal + ' [' + colorVal + ' | ' + wheelsVal + ']',
+                    bookingDate: new Date().toISOString()
+                })
+            }).then(function(res) {
+                if (res.ok) {
+                    showToast('Test drive reserved for ' + nameVal + ' (' + modelVal + ')!', false);
+                    document.getElementById('bookingForm').reset();
+                    goHome();
+                } else {
+                    showToast('Booking failed (HTTP ' + res.status + '). Please try again.', true);
+                }
+            }).catch(function() {
+                showToast('Connection error while contacting booking service.', true);
+            });
+        }
+
+        // INIT
+        renderWelcomeBrands();
+        if (USE_MOCK_DATA) {
+            carsCache = mockCars;
+            document.getElementById('fleetCounter').innerText = carsCache.length + ' VEHICLES TOTAL';
+        } else {
+            fetch('/api/cars')
+                .then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+                .then(function(data) {
+                    carsCache = data || [];
+                    document.getElementById('fleetCounter').innerText = carsCache.length + ' VEHICLES TOTAL';
+                })
+                .catch(function() {
+                    document.getElementById('fleetCounter').innerText = 'SERVICE STANDBY';
+                });
+        }
+    </script>
+</body>
+</html>

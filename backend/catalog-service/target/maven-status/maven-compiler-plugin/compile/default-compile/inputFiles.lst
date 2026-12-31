@@ -1,0 +1,5 @@
+/root/carsbyvedant/backend/catalog-service/src/main/java/com/vedant/catalog/controller/CarController.java
+/root/carsbyvedant/backend/catalog-service/src/main/java/com/vedant/catalog/repository/CarRepository.java
+/root/carsbyvedant/backend/catalog-service/src/main/java/com/vedant/catalog/DataInitializer.java
+/root/carsbyvedant/backend/catalog-service/src/main/java/com/vedant/catalog/CatalogApplication.java
+/root/carsbyvedant/backend/catalog-service/src/main/java/com/vedant/catalog/entity/Car.java
