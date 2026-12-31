@@ -1,26 +1,30 @@
 services:
   catalog-service:
     image: vedant4117g/carsbyvedant-catalog:v2
+    container_name: catalog-service
+    restart: always
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://YOUR_RDS_ENDPOINT:3306/cars_db?sslMode=trust
+      - SPRING_DATASOURCE_USERNAME=YOUR_USERNAME
+      - SPRING_DATASOURCE_PASSWORD=YOUR_PASSWORD
     ports:
       - "8081:8081"
-    env_file:
-      - .env
-    environment:
-      DB_NAME: cars_db
-      SPRING_DATASOURCE_URL: jdbc:mariadb://${DB_HOST}:${DB_PORT}/cars_db?sslMode=trust
 
   booking-service:
     image: vedant4117g/carsbyvedant-booking:v2
+    container_name: booking-service
+    restart: always
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mariadb://YOUR_RDS_ENDPOINT:3306/bookings_db?sslMode=trust
+      - SPRING_DATASOURCE_USERNAME=YOUR_USERNAME
+      - SPRING_DATASOURCE_PASSWORD=YOUR_PASSWORD
     ports:
       - "8082:8082"
-    env_file:
-      - .env
-    environment:
-      DB_NAME: bookings_db
-      SPRING_DATASOURCE_URL: jdbc:mariadb://${DB_HOST}:${DB_PORT}/bookings_db?sslMode=trust
 
   frontend:
     image: vedant4117g/carsbyvedant-frontend:v2
+    container_name: frontend
+    restart: always
     ports:
       - "80:80"
     depends_on:
