@@ -1,0 +1,133 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-frontend
+  labels:
+    app: my-front
+spec:
+  template:
+    metadata:
+      labels:
+        app: my-front
+    spec:
+      containers:
+        - name: front
+          image: vedant4117g/carsbyvedant-frontend:v2
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: my-front
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-svc
+spec:
+  selector:
+    app: my-front
+  ports:
+    - port: 80
+      targetPort: 80
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-catalog
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog
+  template:
+    metadata:
+      labels:
+        app: catalog
+    spec:
+      containers:
+        - name: cars-catalog
+          image: vedant4117g/carsbyvedant-catalog:v2
+          ports:
+            - containerPort: 8081
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          envFrom:
+            - configMapRef:
+                name : catalog-cm
+            - secretRef:
+                name: carsbyvedant-st
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+spec:
+  selector:
+    app: catalog
+  ports:
+    - port: 8081
+      targetPort: 8081
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-booking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking
+  template:
+    metadata:
+      labels:
+        app: booking
+    spec:
+      containers:
+        - name: cars-booking
+          image: vedant4117g/carsbyvedant-booking:v2
+          ports:
+            - containerPort: 8082
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          envFrom:
+           - configMapRef:
+               name: booking-cm
+           - secretRef:
+               name: carsbyvedant-st
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking-service
+spec:
+  selector:
+    app: booking
+  ports:
+    - port: 8082
+      targetPort: 8082
+
+            
+
+

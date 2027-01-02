@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catalog-cm
+data:
+  SPRING_DATASOURCE_URL: "jdbc:mariadb://carsbyvedant2-db.cdqe66ai09gb.ap-southeast-2.rds.amazonaws.com:3306/cars_db?sslMode=trust&createDatabaseIfNotExist=true"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: booking-cm
+data:
+  SPRING_DATASOURCE_URL: "jdbc:mariadb://carsbyvedant2-db.cdqe66ai09gb.ap-southeast-2.rds.amazonaws.com:3306/bookings_db?sslMode=trust&createDatabaseIfNotExist=true"
